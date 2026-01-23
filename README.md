@@ -1,3 +1,5 @@
+[![CI](https://github.com/jjack33/linkpurge-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/jjack33/linkpurge-extension/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE) [![Version](https://img.shields.io/badge/version-2.4.0-blue.svg)](#)
+
 # LinkPurge: Institutional-Grade Tracking Remediation Engine
 
 **Objective:** To provide high-fidelity URL sanitization by stripping telemetry metadata and bypassing intermediate redirectors (Appcast, Lensa, etc.) without compromising the integrity of the destination URI.
