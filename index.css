@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --primary-blue: #2563eb;
+    --bg-light: #f8fafc;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --card-bg: #ffffff;
+    --success: #22c55e;
+}
+
+.dashboard-container {
+    width: 640px; /* match mock width */
+    min-height: 580px;
+    display: flex;
+    flex-direction: column;
+    padding: 0; /* header will handle padding */
+    box-sizing: border-box;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
+    box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+}
+
+.topbar-wrap {
+    background: linear-gradient(180deg,#0b365c 0%, #164a8a 100%);
+    color: white;
+    padding: 14px 16px;
+}
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+    color: white;
+}
+
+.status-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.status-item {
+    font-size: 11px;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.95);
+    padding: 6px 8px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.03);
+}
+
+.status-item .dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.08);
+}
+
+.nav-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: white;
+}
+
+.tab-btn {
+    background: rgba(16,24,40,0.04);
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 999px;
+    transition: all 0.15s ease-in-out;
+}
+
+.tab-btn.active {
+    background: rgba(37,99,235,0.12);
+    color: var(--primary-blue);
+    box-shadow: 0 4px 14px rgba(37,99,235,0.08);
+}
+
+.content-area {
+    flex-grow: 1;
+    padding: 12px;
+    min-height: 360px;
+    background: #ffffff; /* ensure card-like background */
+    border-radius: 12px;
+    margin: 10px 12px;
+    border: 1px solid rgba(2,6,23,0.03);
+}
+
+/* Make the inner content area constrained like the mock */
+#main-content .card {
+  margin: 10px 0;
+}
+
+.privacy-footer .card.secondary {
+  margin: 14px 12px 18px 12px;
+  border-radius: 12px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+    margin-bottom: 16px;
+    border: 1px solid rgba(2,6,23,0.04);
+}
+
+.card.secondary {
+    background: #f7fafc;
+    box-shadow: none;
+    border: 1px solid rgba(2,6,23,0.04);
+    margin: 16px;
+}
+
+.privacy-footer {
+    padding: 12px;
+}
+
+.privacy-footer .card.secondary h3 { margin: 0 0 8px 0; }
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.stat-box .label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.stat-box .value {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Chart container minimums to avoid Recharts zero-size warnings */
+.small-chart, .chart-placeholder {
+    min-width: 110px;
+    min-height: 70px;
+    width: 100%;
+    height: 100%;
+}
+
+/* Decorative logo graphic used in Cleaner background */
+.logo-graphic {
+  width: 96px;
+  height: 96px;
+  display: block;
+  opacity: 0.06;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(37,99,235,0.06));
+}
+
+/* Centered decorative logo inside Cleaner */
+.centered-logo {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  max-width: 120px;
+  max-height: 120px;
+  opacity: 0.06;
+  object-fit: contain;
+}
+
+/* Card header image: centered and constrained */
+.card-image {
+  display: block;
+  margin: 0 auto 8px;
+  width: auto;
+  max-width: 96px;
+  max-height: 96px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(2,6,23,0.06);
+}
+
+/* Larger chart container fallback */
+.chart-placeholder.large {
+    min-width: 240px;
+    min-height: 180px;
+}
+
+/* Chart containers: ensure they have minimum dimensions so Recharts can measure them */
+.chart-placeholder {
+    min-width: 120px;
+    min-height: 140px;
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: hidden;
+}
+
+.small-chart {
+    min-width: 200px;
+    min-height: 140px;
+    width: 220px;
+}
+
+/* In case of flex children, ensure children can shrink properly */
+.dashboard-container, .content-area {
+    min-width: 0;
+}

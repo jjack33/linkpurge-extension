@@ -22,9 +22,12 @@ export const REDIRECT_DOMAINS = [
   'click.appcast.io',
   'lensa.com/cgw',
   'doubleclick.net',
+  'ad.doubleclick.net',
   'googleadservices.com',
   't.co',
-  'bit.ly'
+  'bit.ly',
+  'clk.get.it',
+  'appcast.io'
 ];
 
 export const APP_CONFIG = {

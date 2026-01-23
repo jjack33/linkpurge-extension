@@ -46,8 +46,11 @@ const Cleaner: React.FC<CleanerProps> = ({ onSuccess, settings }) => {
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in slide-in-from-bottom-4 duration-500">
       <div className="bg-slate-900 rounded-2xl p-8 shadow-2xl border border-slate-800 relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-8 opacity-5">
-          <i className="fas fa-broom text-9xl text-white"></i>
+        <div className="absolute top-4 left-0 right-0 flex justify-center pointer-events-none">
+          <picture className="mx-auto">
+            <source srcSet="/icons/broken-link.png" type="image/png" />
+            <img src="/icons/broken-link.svg" className="logo-graphic centered-logo" alt="logo decorative" />
+          </picture>
         </div>
 
         <div className="relative z-10">

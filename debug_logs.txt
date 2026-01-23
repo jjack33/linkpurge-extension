@@ -1,0 +1,10 @@
+# Paste Background Service Worker Errors below:
+--------------------------------------------------
+
+
+# Paste Popup Errors below:
+--------------------------------------------------
+
+
+# Description of the issue (what is happening?):
+--------------------------------------------------
