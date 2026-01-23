@@ -91,3 +91,10 @@ This uses Tailwind CSS for a professional Slate/Indigo UI. It includes a manual 
 ---
 
 This file was added to help you get started quickly. Replace placeholder assets and iterate on `services/urlCleaner.ts` to refine cleaning logic. Happy hacking! 🚀
+
+## 5. Testing
+
+- Install dependencies: `npm install`
+- Run unit tests: `npm test` (Vitest)
+
+CI runs the same tests on every push and PR (see `.github/workflows/ci.yml`).
