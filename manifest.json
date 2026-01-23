@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "LinkPurge",
+  "version": "2.4.0",
+  "description": "Clean tracking parameters and bypass ad-gateways automatically.",
+  "permissions": ["declarativeNetRequest", "storage", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_popup": "dist/index.html",
+    "default_icon": { "128": "icons/icon128.png" }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "icons": { "128": "icons/icon128.png" }
+}
