@@ -1,0 +1,5 @@
+{
+  "name": "LinkPurge: URL Tracking Cleaner",
+  "description": "Professional utility for stripping tracking parameters and bypassing ad-redirectors like Lensa and Appcast.",
+  "requestFramePermissions": []
+}

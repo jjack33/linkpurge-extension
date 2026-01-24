@@ -66,6 +66,7 @@ export const cleanUrl = async (
     const MAX_HOPS = 3;
     let redirectResolvedVia = 'none';
     let isRedirector = false;
+    const extractionPath: string[] = [processUrl];
 
     while (hops < MAX_HOPS) {
       isRedirector = REDIRECT_DOMAINS.some(d => processUrl.includes(d));
@@ -76,6 +77,7 @@ export const cleanUrl = async (
       if (networkResolved === processUrl) break; // No change, stop
       
       processUrl = networkResolved;
+      extractionPath.push(processUrl);
       redirectResolvedVia = 'network';
       hops++;
     }
@@ -91,7 +93,8 @@ export const cleanUrl = async (
         timestamp: Date.now(),
         parametersRemoved: [],
         redirectBypassed: false,
-        type: 'generic'
+        type: 'generic',
+        extractionPath
       };
     }
 
@@ -105,6 +108,7 @@ export const cleanUrl = async (
         const hidden = findHiddenUri(part);
         if (hidden) {
           url = new URL(hidden);
+          extractionPath.push(url.toString());
           redirectBypassed = true;
           redirectResolvedVia = 'static';
           break;
@@ -122,6 +126,7 @@ export const cleanUrl = async (
           const hidden = findHiddenUri(val);
           if (hidden) {
             url = new URL(hidden);
+            extractionPath.push(url.toString());
             redirectBypassed = true;
             redirectResolvedVia = 'static';
             break;
@@ -137,6 +142,7 @@ export const cleanUrl = async (
            let candidate = findHiddenUri(key);
            if (candidate) {
              url = new URL(candidate);
+             extractionPath.push(url.toString());
              redirectBypassed = true;
              redirectResolvedVia = 'static';
              break;
@@ -146,6 +152,7 @@ export const cleanUrl = async (
            candidate = findHiddenUri(value);
            if (candidate) {
              url = new URL(candidate);
+             extractionPath.push(url.toString());
              redirectBypassed = true;
              redirectResolvedVia = 'static';
              break;
@@ -180,7 +187,8 @@ export const cleanUrl = async (
       timestamp: Date.now(),
       parametersRemoved: removed,
       redirectBypassed: redirectBypassed || isRedirector,
-      type
+      type,
+      extractionPath: extractionPath.length > 1 ? extractionPath : undefined
     };
   } catch (e) {
     throw new Error("Engine could not resolve target. Link may be malformed or expired.");

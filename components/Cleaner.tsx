@@ -8,192 +8,167 @@ interface CleanerProps {
   settings: AppSettings;
 }
 
+// Extension of CleanedUrl for UI display
+type EnhancedCleanedUrl = CleanedUrl & { extractionPath?: string[] };
+
 const Cleaner: React.FC<CleanerProps> = ({ onSuccess, settings }) => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState<string>('');
-  const [error, setError] = useState<string | null>(null);
-  const [lastResult, setLastResult] = useState<CleanedUrl | null>(null);
+  const [lastResult, setLastResult] = useState<EnhancedCleanedUrl | null>(null);
 
   const handleClean = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input) return;
     
-    setError(null);
     setLoading(true);
-    setStatus('Initializing Purge Engine...');
     setLastResult(null);
     
     try {
-      // Simulate phases for better UX
-      setTimeout(() => setStatus('Engine: Identifying Redirectors...'), 300);
-      
       const result = await cleanUrl(input, settings.customParams, settings.whitelist);
-      
-      setStatus('Engine: Finalizing Stripping...');
+      // Simulate a small "thinking" delay for UX feeling
       setTimeout(() => {
         setLastResult(result);
         setLoading(false);
-        setStatus('');
-      }, 400);
+      }, 500);
     } catch (err: any) {
-      setError(err.message);
       setLoading(false);
-      setStatus('');
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-slate-900 rounded-2xl p-8 shadow-2xl border border-slate-800 relative overflow-hidden">
-        <div className="absolute top-4 left-0 right-0 flex justify-center pointer-events-none">
-          <picture className="mx-auto">
-            <source srcSet="/icons/broken-link.png" type="image/png" />
-            <img src="/icons/broken-link.svg" className="logo-graphic centered-logo" alt="logo decorative" />
-          </picture>
-        </div>
+    <div className="max-w-3xl mx-auto space-y-6 animate-fade-in pt-4">
+      {/* Header */}
+      <div className="text-center space-y-2 mb-8">
+         <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-200">
+           <i className="fas fa-magic text-white text-xl"></i>
+         </div>
+         <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">URL Cleaner</h2>
+         <p className="text-sm text-gray-500 max-w-md mx-auto">
+           Remove tracking parameters, bypass redirects, and sanitize links instantly.
+         </p>
+      </div>
 
-        <div className="relative z-10">
-          <h2 className="text-2xl font-bold text-white mb-2 flex items-center gap-3">
-            <i className="fas fa-magic text-indigo-500 text-xl"></i>
-            Manual URL Purge
-          </h2>
-          <p className="text-slate-400 text-sm mb-8 font-medium">
-            Strip trackers and resolve redirects using <span className="text-indigo-400">Silent Fetch v3.5</span> logic.
-          </p>
+      {/* Prompt Box */}
+      <div className="bg-white rounded-[24px] border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden group">
+        <form onSubmit={handleClean} className="relative z-10">
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Paste a link here..."
+            className="w-full min-h-[140px] p-6 text-base text-gray-700 placeholder-gray-400 bg-transparent resize-none focus:outline-none"
+            spellCheck={false}
+          />
+          
+          <div className="flex justify-between items-center px-4 pb-4">
+             <div className="flex gap-2">
+                <button type="button" className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors" title="Paste from clipboard">
+                   <i className="far fa-clipboard"></i>
+                </button>
+                <div className="h-8 w-px bg-gray-100 mx-1"></div>
+                <div className="flex items-center gap-2 px-2 py-1 rounded-full bg-gray-50 text-[10px] font-medium text-gray-500 border border-gray-100">
+                   <i className="fas fa-shield-alt text-xs"></i>
+                   <span>Deep Scan Active</span>
+                </div>
+             </div>
 
-          <form onSubmit={handleClean} className="space-y-4">
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Paste job board or social tracking link..."
-                  className="w-full bg-slate-800 border-2 border-slate-700 rounded-xl px-5 py-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-all font-mono text-sm"
-                />
-                {loading && (
-                   <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">{status}</span>
-                      <div className="flex gap-1">
-                        <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce"></div>
-                        <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.2s]"></div>
-                        <div className="w-1 h-1 bg-indigo-500 rounded-full animate-bounce [animation-delay:0.4s]"></div>
-                      </div>
-                   </div>
-                )}
-              </div>
-              <button
+             <button
                 type="submit"
                 disabled={loading || !input}
-                className={`px-8 rounded-xl font-bold uppercase tracking-widest text-xs transition-all flex items-center gap-3 ${
+                className={`h-10 px-6 rounded-full font-medium text-sm transition-all flex items-center gap-2 ${
                   loading || !input 
-                    ? 'bg-slate-700 text-slate-500 cursor-not-allowed' 
-                    : 'bg-indigo-600 text-white hover:bg-indigo-500'
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                    : 'bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg transform hover:-translate-y-0.5'
                 }`}
               >
-                {loading ? <i className="fas fa-sync fa-spin"></i> : <i className="fas fa-bolt-lightning"></i>}
-                Purge
+                {loading ? (
+                  <>
+                    <i className="fas fa-circle-notch fa-spin"></i>
+                    <span>Processing</span>
+                  </>
+                ) : (
+                  <>
+                    <i className="fas fa-sparkles"></i>
+                    <span>Clean</span>
+                  </>
+                )}
               </button>
-            </div>
-
-            {error && (
-              <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-4 rounded-xl text-sm flex items-center gap-3">
-                <i className="fas fa-exclamation-triangle"></i>
-                {error}
-              </div>
-            )}
-          </form>
-
-          {lastResult && (
-            <div className="mt-8 space-y-4 animate-in fade-in zoom-in-95 duration-300">
-              <div className="bg-slate-800/50 rounded-xl p-5 border border-slate-700">
-                <div className="flex justify-between items-center mb-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Target Resolved</span>
-                    {lastResult.redirectBypassed && (
-                      <span className="text-[9px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
-                        <i className="fas fa-check-double text-[8px]"></i> SILENT FETCH SUCCESS
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={() => navigator.clipboard.writeText(lastResult.cleanedUrl)}
-                      className="text-[10px] font-bold text-white bg-slate-700 px-3 py-1 rounded hover:bg-slate-600 transition-colors uppercase"
-                    >
-                      Copy
-                    </button>
-                    <button 
-                      onClick={() => onSuccess(lastResult)}
-                      className="text-[10px] font-bold text-white bg-indigo-600 px-3 py-1 rounded hover:bg-indigo-500 transition-colors uppercase"
-                    >
-                      Save to Activity
-                    </button>
-                  </div>
-                </div>
-                <div className="bg-slate-900 p-3 rounded-lg border border-slate-700 mb-4 overflow-x-auto">
-                   <code className="text-emerald-400 text-sm whitespace-nowrap font-mono">{lastResult.cleanedUrl}</code>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block mb-2">Stripped Artifacts</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {lastResult.parametersRemoved.map(p => (
-                        <span key={p} className="text-[9px] font-mono bg-red-500/10 text-red-400 border border-red-500/20 px-2 py-0.5 rounded">
-                          {p}
-                        </span>
-                      ))}
-                      {lastResult.parametersRemoved.length === 0 && <span className="text-[9px] text-slate-600 italic">None detected</span>}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase block mb-2">Engine Report</span>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${lastResult.redirectBypassed ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-700 text-slate-400'}`}>
-                        {lastResult.redirectBypassed ? 'REDIRECT SOLVED' : 'DIRECT URI'}
-                      </span>
-                      <span className="text-[9px] font-bold bg-slate-700 text-slate-400 px-2 py-0.5 rounded uppercase">
-                        {lastResult.type}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+          </div>
+        </form>
+        {loading && (
+           <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-500 animate-shimmer"></div>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-           <h4 className="text-xs font-bold text-slate-800 uppercase tracking-widest mb-4">Active Logic Modules</h4>
-           <div className="space-y-3">
-              <div className="flex items-start gap-3">
-                 <div className="w-5 h-5 bg-indigo-50 text-indigo-600 rounded flex items-center justify-center mt-0.5">
-                    <i className="fas fa-satellite text-[10px]"></i>
+      {/* Result Card */}
+      {lastResult && (
+        <div className="bg-white rounded-[20px] border border-gray-200 shadow-sm animate-fade-in overflow-hidden">
+           <div className="bg-green-50/50 px-6 py-4 border-b border-green-100 flex justify-between items-center">
+              <div className="flex items-center gap-3">
+                 <div className="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center">
+                    <i className="fas fa-check"></i>
                  </div>
-                 <p className="text-xs text-slate-600 font-medium">Network Redirector Bypass (Silent Fetch) - Active for Appcast/Lensa.</p>
+                 <div>
+                    <div className="text-sm font-semibold text-gray-800">Cleaned Successfully</div>
+                    <div className="text-xs text-green-700 font-medium">
+                       {lastResult.parametersRemoved.length} trackers removed • {lastResult.redirectBypassed ? 'Redirect resolved' : 'Direct link'}
+                    </div>
+                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                 <div className="w-5 h-5 bg-indigo-50 text-indigo-600 rounded flex items-center justify-center mt-0.5">
-                    <i className="fas fa-search-plus text-[10px]"></i>
-                 </div>
-                 <p className="text-xs text-slate-600 font-medium">Deep Static Scan - Recursive regex identification for encoded paths.</p>
+              <div className="flex gap-2">
+                 <button 
+                    onClick={() => navigator.clipboard.writeText(lastResult.cleanedUrl)}
+                    className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all shadow-sm"
+                 >
+                    <i className="far fa-copy mr-2"></i>
+                    Copy
+                 </button>
+                 <button 
+                    onClick={() => onSuccess(lastResult)}
+                    className="px-4 py-2 bg-blue-50 border border-blue-100 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-100 transition-all"
+                 >
+                    Save
+                 </button>
               </div>
            </div>
-        </div>
-        <div className="bg-indigo-600 p-5 rounded-xl text-white shadow-lg flex items-center relative overflow-hidden">
-           <div className="relative z-10">
-              <h4 className="text-sm font-bold uppercase tracking-widest mb-1">CORS Transparency</h4>
-              <p className="text-[10px] leading-relaxed opacity-90">
-                Some servers block browser-based probing. If Silent Fetch fails, the engine seamlessly switches to Static Deep Scan to extract URIs from paths.
-              </p>
+
+           <div className="p-6 space-y-6">
+              <div>
+                 <label className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 block">Clean Link</label>
+                 <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 font-mono text-sm text-gray-700 break-all select-all">
+                    {lastResult.cleanedUrl}
+                 </div>
+              </div>
+
+              {/* Robust Extraction Path Visualization */}
+              {lastResult.extractionPath && lastResult.extractionPath.length > 1 && (
+                 <div>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 block">Redirect Chain</label>
+                    <div className="space-y-3 relative">
+                       <div className="absolute left-[11px] top-2 bottom-2 w-0.5 bg-gray-200"></div>
+                       {lastResult.extractionPath.map((hop, idx) => (
+                          <div key={idx} className="relative flex items-start gap-3">
+                             <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 z-10 ${
+                                idx === lastResult.extractionPath!.length - 1 
+                                   ? 'bg-green-100 text-green-600 ring-4 ring-white' 
+                                   : 'bg-gray-200 text-gray-500 ring-4 ring-white'
+                             }`}>
+                                <i className={`fas ${idx === lastResult.extractionPath!.length - 1 ? 'fa-flag-checkered' : 'fa-arrow-down'} text-[10px]`}></i>
+                             </div>
+                             <div className="min-w-0 flex-1 pt-1">
+                                <div className={`text-xs font-mono truncate ${
+                                   idx === lastResult.extractionPath!.length - 1 ? 'text-gray-900 font-semibold' : 'text-gray-500'
+                                }`}>
+                                   {hop}
+                                </div>
+                             </div>
+                          </div>
+                       ))}
+                    </div>
+                 </div>
+              )}
            </div>
-           <i className="fas fa-shield-halved absolute -bottom-2 -right-2 text-6xl opacity-10"></i>
         </div>
-      </div>
+      )}
     </div>
   );
 };

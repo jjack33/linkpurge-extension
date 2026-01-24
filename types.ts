@@ -14,6 +14,7 @@ export interface CleanedUrl {
   parametersRemoved: string[];
   redirectBypassed: boolean;
   type: 'job_board' | 'social_media' | 'search' | 'generic';
+  extractionPath?: string[];
 }
 
 export interface CleaningStats {
