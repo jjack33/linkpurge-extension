@@ -28,20 +28,23 @@ const findHiddenUri = (str: string): string | null => {
  * In a real extension, this would use background permissions.
  */
 const resolveNetworkRedirect = async (url: string): Promise<string> => {
+  // Strategy: Try HEAD first (fast), fallback to GET (compatible)
   try {
-    // Attempt a HEAD request to follow redirects without downloading body
     const response = await fetch(url, { 
       method: 'HEAD', 
       redirect: 'follow',
-      mode: 'no-cors' // Mode 'no-cors' won't allow us to see the redirect URL in standard browser JS
+      mode: 'no-cors'
     });
-    
-    // In a restricted browser env, we try a standard fetch if no-cors is useless for our goal
-    // Note: We use a try/catch because many trackers block CORS
+    // Note: In no-cors, we can't see the URL. This block is mainly to warm up connection or check liveness.
+  } catch (e) {
+    // HEAD failed, but GET might work. Continue.
+  }
+
+  try {
     const fullRes = await fetch(url, { redirect: 'follow' });
     return fullRes.url;
   } catch (e) {
-    // If network fetch fails (CORS), return original to allow static fallback
+    // Both failed? Return original.
     return url;
   }
 };
@@ -57,16 +60,26 @@ export const cleanUrl = async (
   try {
     let processUrl = input.trim().replace('view-source:', '');
     
-    // 1. Network-Level Silent Fetch (New)
-    const isRedirector = REDIRECT_DOMAINS.some(d => processUrl.includes(d));
+    // 1. Network-Level Silent Fetch (Enhanced with Chaining)
+    // Follow redirects up to 3 times to unwrap chains like Lensa -> Appcast -> SixFlags
+    let hops = 0;
+    const MAX_HOPS = 3;
     let redirectResolvedVia = 'none';
+    let isRedirector = false;
+    const extractionPath: string[] = [processUrl];
 
-    if (isRedirector) {
+    while (hops < MAX_HOPS) {
+      isRedirector = REDIRECT_DOMAINS.some(d => processUrl.includes(d));
+      if (!isRedirector) break;
+
       const networkResolved = await resolveNetworkRedirect(processUrl);
-      if (networkResolved !== processUrl) {
-        processUrl = networkResolved;
-        redirectResolvedVia = 'network';
-      }
+      
+      if (networkResolved === processUrl) break; // No change, stop
+      
+      processUrl = networkResolved;
+      extractionPath.push(processUrl);
+      redirectResolvedVia = 'network';
+      hops++;
     }
 
     let url = new URL(processUrl);
@@ -80,7 +93,8 @@ export const cleanUrl = async (
         timestamp: Date.now(),
         parametersRemoved: [],
         redirectBypassed: false,
-        type: 'generic'
+        type: 'generic',
+        extractionPath
       };
     }
 
@@ -94,6 +108,7 @@ export const cleanUrl = async (
         const hidden = findHiddenUri(part);
         if (hidden) {
           url = new URL(hidden);
+          extractionPath.push(url.toString());
           redirectBypassed = true;
           redirectResolvedVia = 'static';
           break;
@@ -101,19 +116,47 @@ export const cleanUrl = async (
       }
     }
 
-    // 4. Recursive Param Extraction
+    // 4. Recursive Param Extraction (Enhanced)
     if (!redirectBypassed) {
-      const destinationParams = ['url', 'dest', 'destination', 'target', 'u', 'link', 'redirect_url', 'du', 'to', 'ref'];
+      // Strategy A: Check known specific params first (high confidence)
+      const destinationParams = ['url', 'dest', 'destination', 'target', 'u', 'link', 'redirect_url', 'du', 'to', 'ref', 'adurl'];
       for (const p of destinationParams) {
         const val = url.searchParams.get(p);
         if (val) {
           const hidden = findHiddenUri(val);
           if (hidden) {
             url = new URL(hidden);
+            extractionPath.push(url.toString());
             redirectBypassed = true;
             redirectResolvedVia = 'static';
             break;
           }
+        }
+      }
+
+      // Strategy B: Scan ALL params (keys and values) if strategy A failed
+      // This catches ?https://target.com (where target is the key)
+      if (!redirectBypassed) {
+        for (const [key, value] of url.searchParams.entries()) {
+           // Check key (often used by DoubleClick/Google Ads as ?http...)
+           let candidate = findHiddenUri(key);
+           if (candidate) {
+             url = new URL(candidate);
+             extractionPath.push(url.toString());
+             redirectBypassed = true;
+             redirectResolvedVia = 'static';
+             break;
+           }
+           
+           // Check value
+           candidate = findHiddenUri(value);
+           if (candidate) {
+             url = new URL(candidate);
+             extractionPath.push(url.toString());
+             redirectBypassed = true;
+             redirectResolvedVia = 'static';
+             break;
+           }
         }
       }
     }
@@ -144,7 +187,8 @@ export const cleanUrl = async (
       timestamp: Date.now(),
       parametersRemoved: removed,
       redirectBypassed: redirectBypassed || isRedirector,
-      type
+      type,
+      extractionPath: extractionPath.length > 1 ? extractionPath : undefined
     };
   } catch (e) {
     throw new Error("Engine could not resolve target. Link may be malformed or expired.");

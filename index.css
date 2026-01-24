@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Google AI Studio Inspired Palette */
+  --primary: #1a73e8; /* Google Blue */
+  --primary-hover: #1557b0;
+  --surface-base: #ffffff;
+  --surface-subtle: #f0f4f9; /* Light blue-grey tint */
+  --text-main: #1f1f1f;
+  --text-secondary: #444746;
+  --text-tertiary: #767676;
+  --border-subtle: #e0e3e1;
+  
+  /* Status Colors */
+  --success-bg: #e6f4ea;
+  --success-text: #137333;
+  --accent-bg: #e8f0fe;
+  --accent-text: #1967d2;
+}
+
+body {
+  width: 800px;
+  height: 600px;
+  margin: 0;
+  overflow: hidden;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--surface-base);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dashboard-container {
+  width: 800px;
+  height: 600px;
+  display: flex;
+  background-color: var(--surface-base);
+}
+
+/* Scrollbar Hiding */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Typography Helpers */
+.font-display {
+  font-family: 'Inter', sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Card Styles - Studio Look */
+.studio-card {
+  background: white;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px; /* Material 3 defaults to 12-16px */
+  transition: all 0.2s ease;
+}
+
+.studio-card:hover {
+  border-color: #c7c7c7;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+/* Input Styles - "Prompt" Look */
+.studio-input {
+  background-color: var(--surface-subtle);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 12px 16px;
+  transition: all 0.2s ease;
+}
+
+.studio-input:focus {
+  background-color: white;
+  border-color: var(--primary);
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.1);
+}
+
+/* Button Styles */
+.btn-primary {
+  background-color: var(--primary);
+  color: white;
+  border-radius: 100px; /* Pill shape */
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+.btn-primary:disabled {
+  background-color: #e3e3e3;
+  color: #a8a8a8;
+  cursor: not-allowed;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
